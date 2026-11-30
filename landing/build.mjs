@@ -183,8 +183,8 @@ ${head({ page: '', title: c.title, description: c.description, rootScript, xDefa
 
     <section id="questions" class="questions" aria-labelledby="questions-title">
       <h2 id="questions-title">${c.faqTitle}</h2>
-      <div class="faq-list" data-youtube-questions>${c.faqs.map(([q, a]) => `
-        <details><summary>${q}<span class="plus" aria-hidden="true"></span></summary><p>${a}</p></details>`).join('')}
+      <div class="faq-list" data-youtube-questions>${c.faqs.map(([q, ...answer]) => `
+        <details><summary>${q}<span class="plus" aria-hidden="true"></span></summary>${answer.map(part => `<p>${part}</p>`).join('')}</details>`).join('')}
       </div>
       <div class="faq-list" data-files-questions hidden>${a.faqs.map(([q, answer]) => `
         <details><summary>${q}<span class="plus" aria-hidden="true"></span></summary><p>${answer}</p></details>`).join('')}

@@ -191,6 +191,7 @@ async function checkStoreButtons() {
       })));
       assert.equal(buttons.length, 2);
       const { android, preferred } = profile;
+      assert.equal(await tab.$eval('.free a', link => link.hash), '#android-setup');
       const firefoxFirst = preferred === 'Firefox' || (android && !preferred);
       assert.deepEqual(buttons.map(b => b.store), firefoxFirst ? ['firefox', 'chrome'] : ['chrome', 'firefox'], profile.ua);
       assert.deepEqual(buttons.map(b => b.preferred), [Boolean(preferred), false], profile.ua);
@@ -210,10 +211,38 @@ async function checkStoreButtons() {
         });
         assert.ok(fits, lang + ' store buttons fit one row at ' + width + 'px: ' + profile.ua);
       }
+      await tab.setViewport({ width: 360, height: 800 });
+      if (android) {
+        await tab.$$eval('[data-youtube-questions] details', rows => rows.forEach(row => { row.open = true; }));
+        assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang + ' Android FAQs fit the screen');
+      }
     }
     await tab.close();
   }
-  console.log('PASS Android and desktop store URLs, button order, labels and widths in both languages');
+  console.log('PASS Android and desktop store URLs, button order, labels and mobile FAQ layout in both languages');
+}
+
+async function checkAndroidGuide() {
+  const tab = await browser.newPage();
+  try {
+    for (const lang of ['en', 'ar']) {
+      const url = `http://127.0.0.1:${port}/${lang}/`;
+      await tab.goto(url);
+      assert.equal(await tab.$eval('#android-setup', answer => answer.closest('details').open), false);
+      await tab.click('.free a');
+      await tab.waitForSelector('details[open] #android-setup', { visible: true });
+      await tab.$eval('#android-setup', answer => answer.closest('details').querySelector('summary').click());
+      await tab.click('.free a');
+      await tab.waitForSelector('details[open] #android-setup', { visible: true });
+      await tab.goto(url + '#files');
+      await tab.waitForSelector('#files-panel', { visible: true });
+      await tab.goto(url + '#android-setup');
+      await tab.waitForSelector('[data-youtube-questions]:not([hidden]) details[open] #android-setup', { visible: true });
+      await tab.reload();
+      await tab.waitForSelector('details[open] #android-setup', { visible: true });
+    }
+  } finally { await tab.close(); }
+  console.log('PASS Android guide links and deep links in both languages');
 }
 
 async function checkTextPages() {
@@ -292,6 +321,7 @@ async function checkTextPages() {
 
 try {
   await checkStoreButtons();
+  await checkAndroidGuide();
   await checkTextPages();
   await page.goto(`http://127.0.0.1:${port}/en/#files`);
   await state(['empty']);

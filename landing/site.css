@@ -98,6 +98,8 @@ h1 span { color: #777065; }
 .plus::after { height: 12px; border-left: 1px solid; left: 5.5px; }
 .faq-list details[open] .plus::after { display: none; }
 details p { max-width: 650px; font-size: 15px; line-height: 1.75; color: var(--muted); padding: 0 26px 21px 0; }
+/* Linking inside the answer lets the browser open the details, including without JS. */
+#android-setup { scroll-margin-block-start: 4rem; }
 .footer { margin-top: 90px; padding-block: 28px 36px; display: flex; justify-content: space-between; gap: 18px; align-items: baseline; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .footer nav { flex-wrap: wrap; gap: 6px 22px; font-size: 13px; }
 .footer nav a[aria-current] { color: var(--ink); }

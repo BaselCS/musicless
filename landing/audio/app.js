@@ -257,9 +257,19 @@ for (const tab of tabs) {
   });
 }
 document.querySelector('a[href="#how"]').addEventListener('click', () => switchMode('youtube'));
-window.addEventListener('hashchange', () => { if (['#files', '#youtube', '#how', '#film'].includes(location.hash)) switchMode(location.hash === '#files' ? 'files' : 'youtube'); });
+function followModeHash() {
+  switchMode(location.hash === '#files' ? 'files' : 'youtube');
+  if (location.hash === '#android-setup') {
+    const guide = $('#android-setup').closest('details');
+    guide.open = true;
+    guide.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', () => {
+  if (['#files', '#youtube', '#how', '#film', '#android-setup'].includes(location.hash)) followModeHash();
+});
 window.addEventListener('beforeunload', event => { if (busy()) { event.preventDefault(); event.returnValue = ''; } });
 window.addEventListener('pagehide', () => { stopWorker(); releaseAudio(); });
 window.addEventListener('pageshow', event => { if (event.persisted) reset(); });
 render();
-switchMode(location.hash === '#files' ? 'files' : 'youtube');
+followModeHash();

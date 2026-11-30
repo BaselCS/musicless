@@ -41,7 +41,7 @@ Remove music from YouTube
 **Promotional Text** (limit 170 characters):
 
 ```text
-Remove most background music from YouTube videos in Safari while keeping voices intact. Runs privately on your own device.
+Remove most background music from YouTube videos in Safari while keeping speech and singing. Runs privately on your own device.
 ```
 
 **Keywords** (limit 100 bytes UTF-8):
@@ -154,7 +154,7 @@ Select **"No, we do not collect data from this app"** (**Data Not Collected**):
 ## Screenshots to capture on Mac, iPhone, and iPad
 
 Apple requires screenshots per platform (PNG or JPEG, no alpha):
-- **iPhone (6.9" display, e.g. iPhone 16 Pro Max / 16):** 2–4 shots showing (1) container app setup screen, (2) YouTube in Safari with the struck-through Musicless button active, (3) Musicless popup/settings sheet.
+- **iPhone (6.9" display, e.g. iPhone 16 Pro Max):** 2–4 shots showing (1) container app setup screen, (2) YouTube in Safari with the struck-through Musicless button active, (3) Musicless popup/settings sheet.
 - **iPad (13" display):** 2–3 shots showing the container app and YouTube in Safari with Musicless active.
 - **Mac (16:10, e.g. 1280×800 or 2560×1600):** 2–4 shots showing the container app window ("Musicless is enabled in Safari") and YouTube in Safari with the player button + tooltip (`Restore original sound`).
 - Repeat in Arabic for the Arabic localization if desired (App Store Connect falls back to English if Arabic screenshots are omitted, though localized Arabic shots are recommended).

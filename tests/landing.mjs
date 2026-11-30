@@ -225,24 +225,56 @@ async function checkStoreButtons() {
 async function checkAndroidGuide() {
   const tab = await browser.newPage();
   try {
-    for (const lang of ['en', 'ar']) {
+    for (const [lang, video] of [['en', 'Ax8_m3MRzTw'], ['ar', 'wFPQmvZWeNg']]) {
       const url = `http://127.0.0.1:${port}/${lang}/`;
       await tab.goto(url);
       assert.equal(await tab.$eval('#android-setup', answer => answer.closest('details').open), false);
       await tab.click('.free a');
       await tab.waitForSelector('details[open] #android-setup', { visible: true });
+      assert.equal(await tab.$eval('.tutorial .film-play', link => link.href), 'https://www.youtube.com/shorts/' + video);
+      await tab.$eval('.tutorial img', async img => {
+        img.scrollIntoView();
+        await img.decode();
+      });
+      const box = el => {
+        const { width, height } = el.getBoundingClientRect();
+        return { width, height };
+      };
+      for (const viewport of [{ width: 390, height: 844 }, { width: 640, height: 320 }]) {
+        await tab.setViewport(viewport);
+        const { width, height } = await tab.$eval('.tutorial .film-play', box);
+        assert.ok(Math.abs(width / height - 9 / 16) < 0.01, 'Portrait tutorial at ' + viewport.width + 'px');
+      }
+      const posterSize = await tab.$eval('.tutorial .film-play', box);
+      assert.equal(await tab.$('iframe'), null, 'Opening the guide loads no player');
+      await tab.click('#film .film-play');
+      await tab.waitForSelector('#film iframe');
+      await tab.click('.tutorial .film-play');
+      const player = await tab.waitForSelector('details[open] iframe');
+      await tab.waitForSelector('.tutorial .film-play', { hidden: true });
+      assert.equal(await tab.$('#film iframe'), null, 'Starting the tutorial stops the overview');
+      await tab.waitForSelector('#film .film-play', { visible: true });
+      assert.equal(await player.evaluate(el => new URL(el.src).pathname), '/embed/' + video);
+      assert.deepEqual(await player.evaluate(box), posterSize, 'The player fills the portrait poster frame');
       await tab.$eval('#android-setup', answer => answer.closest('details').querySelector('summary').click());
+      await tab.waitForSelector('details iframe', { hidden: true });
       await tab.click('.free a');
-      await tab.waitForSelector('details[open] #android-setup', { visible: true });
-      await tab.goto(url + '#files');
-      await tab.waitForSelector('#files-panel', { visible: true });
-      await tab.goto(url + '#android-setup');
-      await tab.waitForSelector('[data-youtube-questions]:not([hidden]) details[open] #android-setup', { visible: true });
+      await tab.waitForSelector('details[open] .tutorial .film-play', { visible: true });
+      for (const section of ['.tutorial', '#film']) {
+        await tab.click(section + ' .film-play');
+        await tab.waitForSelector(section + ' iframe');
+        await tab.click('#files-tab');
+        await tab.waitForSelector('#files-panel', { visible: true });
+        assert.equal(await tab.$('.film iframe'), null, 'Switching to Files stops ' + section);
+        await tab.goto(url + '#android-setup');
+        await tab.waitForSelector('[data-youtube-questions]:not([hidden]) details[open] #android-setup', { visible: true });
+        await tab.waitForSelector(section + ' .film-play', { visible: true });
+      }
       await tab.reload();
       await tab.waitForSelector('details[open] #android-setup', { visible: true });
     }
   } finally { await tab.close(); }
-  console.log('PASS Android guide links and deep links in both languages');
+  console.log('PASS Android guide links, localized setup videos and deep links in both languages');
 }
 
 async function checkTextPages() {

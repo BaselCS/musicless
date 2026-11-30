@@ -40,16 +40,24 @@ language.addEventListener('keydown', event => {
   }
 });
 
-const film = document.querySelector('.film-play');
-film?.addEventListener('click', event => {
+function playVideo(event) {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
+  document.querySelector('.film iframe')?.remove();
+  const link = event.currentTarget;
   const player = document.createElement('iframe');
-  player.title = document.getElementById('film-title').textContent;
+  player.title = link.dataset.videoTitle;
   player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   player.allowFullscreen = true;
   player.referrerPolicy = 'strict-origin-when-cross-origin';
-  player.src = `https://www.youtube-nocookie.com/embed/${film.dataset.videoId}?autoplay=1&playsinline=1&hl=${document.documentElement.lang}`;
-  film.replaceWith(player);
+  player.src = `https://www.youtube-nocookie.com/embed/${link.dataset.videoId}?autoplay=1&playsinline=1&hl=${document.documentElement.lang}`;
+  link.before(player);
   player.focus();
-});
+}
+for (const link of document.querySelectorAll('a[data-video-id]')) {
+  link.addEventListener('click', playVideo);
+  const faq = link.closest('details');
+  faq?.addEventListener('toggle', () => {
+    if (!faq.open) faq.querySelector('.film iframe')?.remove();
+  });
+}

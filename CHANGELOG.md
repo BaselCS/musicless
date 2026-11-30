@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
 ### Added
 
 - Safari Web Extension for macOS, iOS (iPhone), and iPadOS (Safari 26+),
@@ -116,6 +118,7 @@ First release of the extension. The interface is in English and Arabic.
   choice are stored in Chrome extension storage and may sync through
   Chrome Sync.
 
+[1.2.0]: https://github.com/ieasybooks/musicless/releases/tag/v1.2.0
 [1.1.3]: https://github.com/ieasybooks/musicless/releases/tag/v1.1.3
 [1.1.2]: https://github.com/ieasybooks/musicless/releases/tag/v1.1.2
 [1.1.1]: https://github.com/ieasybooks/musicless/releases/tag/v1.1.1

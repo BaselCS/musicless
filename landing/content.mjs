@@ -44,7 +44,7 @@ export const content = {
     how: 'كيف تعمل؟', questions: 'أسئلة شائعة', initiative: 'من الكتب المُيسّرة',
     headline: 'شاهد ما تحب.<br><span>بلا موسيقى.</span>',
     intro: 'تُزيل إضافة «بلا موسيقى» معظم موسيقى الخلفية من فيديوهات YouTube وتُبقي الأصوات البشرية. فعّلها مرة، ثم شاهد كالمعتاد.',
-    install: 'أضفها إلى {browser}', chromeStore: 'سوق Chrome الإلكتروني', firefoxStore: 'إضافات Firefox',
+    install: 'أضفها إلى {browser}', chromeStore: 'متجر Chrome', firefoxStore: 'إضافات Firefox',
     watch: 'شاهد كيف تعمل', free: 'مجانية وبلا تسجيل. تعمل على الحاسوب وفي بعض متصفحات أندرويد.',
     film: 'تعرّف على «بلا موسيقى»', videoId: 'awPy38aeyqQ',
     youtube: 'شاهد على YouTube',

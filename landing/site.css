@@ -150,6 +150,15 @@ details p { max-width: 650px; font-size: 15px; line-height: 1.75; color: var(--m
   .page p { font-size: 16px; }
   .page h2 { margin-top: 38px; }
 }
+@media (max-width: 480px) {
+  .stores { column-gap: 6px; }
+  .stores .button { gap: 4px; padding-inline: 8px; font-size: 14px; }
+  .stores .button svg { width: 16px; height: 16px; }
+  .stores .button .arrow { display: none; }
+}
+@media (max-width: 359px) {
+  .stores .button svg { display: none; }
+}
 @media (max-width: 360px) {
   .film-play { gap: 4px; padding-bottom: 6px; }
 }

@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../tools/chrome.mjs';
 import { MODEL_URL, MODEL_SHA256, CACHE_NAME } from '../landing/audio/config.js';
+import { content, stores } from '../landing/content.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const work = join(root, 'tests/.work/landing');
@@ -159,6 +160,62 @@ for (const block of readFileSync(join(root, 'tests/fixtures/landing-pages.txt'),
   approved[`${language}/${name}`] = lines.join('\n').replace(/\(tab:(\w+)\)/g, `(/${language}/$1)`);
 }
 
+async function checkStoreButtons() {
+  const mobileChrome = 'Mozilla/5.0 (Linux; Android 10; K) Chrome/152.0.0.0 Mobile Safari/537.36';
+  const mobileFirefox = 'Mozilla/5.0 (Android 13; Mobile; rv:160.0) Gecko/160.0 Firefox/160.0';
+  const profiles = [
+    { ua: mobileFirefox, android: true, preferred: 'Firefox' },
+    { ua: mobileFirefox.replace('Firefox/160', 'Firefox/152'), android: true },
+    { ua: mobileChrome, android: true, preferred: 'Chrome' },
+    { ua: mobileChrome.replace(' K)', ' K; wv)'), android: true },
+    { ua: 'Mozilla/5.0 (Linux; Android 15) Mobile', android: true },
+    { ua: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/152.0.0.0', platform: 'Android', touch: 5, android: true, preferred: 'Chrome' },
+    { ua: 'Mozilla/5.0 (iPhone) CriOS/151.0 Mobile Safari/604.1' },
+    { ua: 'Mozilla/5.0 (Macintosh) Chrome/152.0.0.0', touch: 5 },
+    { ua: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/152.0.0.0', preferred: 'Chrome' },
+    { ua: 'Mozilla/5.0 (X11; Linux x86_64) Firefox/160.0', preferred: 'Firefox' },
+  ];
+  for (const profile of profiles) {
+    const tab = await browser.newPage();
+    await tab.setViewport({ width: 360, height: 800 });
+    await tab.evaluateOnNewDocument(({ ua, platform, touch }) => {
+      Object.defineProperties(navigator, {
+        userAgent: { value: ua }, maxTouchPoints: { value: touch || 0 },
+        userAgentData: { value: { platform } },
+      });
+    }, profile);
+    for (const [lang, copy] of Object.entries(content)) {
+      await tab.goto(`http://127.0.0.1:${port}/${lang}/`);
+      const buttons = await tab.$$eval('.stores a', links => links.map(link => ({
+        store: link.dataset.store, href: link.href, text: link.innerText.trim(), preferred: link.classList.contains('preferred'),
+      })));
+      assert.equal(buttons.length, 2);
+      const { android, preferred } = profile;
+      const firefoxFirst = preferred === 'Firefox' || (android && !preferred);
+      assert.deepEqual(buttons.map(b => b.store), firefoxFirst ? ['firefox', 'chrome'] : ['chrome', 'firefox'], profile.ua);
+      assert.deepEqual(buttons.map(b => b.preferred), [Boolean(preferred), false], profile.ua);
+      for (const button of buttons) {
+        const isFirefox = button.store === 'firefox';
+        assert.equal(button.href, stores[button.store]);
+        let label = isFirefox ? copy.firefoxStore : copy.chromeStore;
+        if (button.preferred) label = copy.install.replace('{browser}', preferred);
+        assert.equal(button.text, label, profile.ua);
+      }
+      for (const width of [320, 360, 390, 412]) {
+        await tab.setViewport({ width, height: 800 });
+        const fits = await tab.$$eval('.stores a', async links => {
+          await document.fonts.ready;
+          const [first, second] = links.map(link => link.getBoundingClientRect());
+          return first.top === second.top && first.height >= 44 && second.height >= 44;
+        });
+        assert.ok(fits, lang + ' store buttons fit one row at ' + width + 'px: ' + profile.ua);
+      }
+    }
+    await tab.close();
+  }
+  console.log('PASS Android and desktop store URLs, button order, labels and widths in both languages');
+}
+
 async function checkTextPages() {
   const pagePaths = ['en', 'ar'].flatMap(language => textPages.map(name => `${language}/${name}`));
   assert.deepEqual(Object.keys(approved).sort(), [...pagePaths].sort(), 'The fixture has every page in both languages');
@@ -234,6 +291,7 @@ async function checkTextPages() {
 }
 
 try {
+  await checkStoreButtons();
   await checkTextPages();
   await page.goto(`http://127.0.0.1:${port}/en/#files`);
   await state(['empty']);

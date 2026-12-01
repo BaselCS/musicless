@@ -242,11 +242,7 @@ function switchMode(mode, focus = false) {
   $('#youtube-panel').hidden = mode !== 'youtube';
   for (const el of document.querySelectorAll('[data-youtube-section], [data-youtube-questions]')) el.hidden = mode !== 'youtube';
   document.querySelector('[data-files-questions]').hidden = mode !== 'files';
-  if (mode === 'files') {
-    const player = document.querySelector('.film iframe');
-    player?.closest('details')?.removeAttribute('open');
-    player?.remove();
-  }
+  if (mode === 'files') document.querySelector('.film iframe')?.remove();
   if (mode !== 'files') audio.pause();
   if (mode === 'files' && supported === null && !worker) startWorker();
   for (const link of document.querySelectorAll('.language-options a')) link.hash = mode === 'files' ? 'files' : '';

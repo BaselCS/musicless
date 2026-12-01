@@ -257,7 +257,7 @@ async function checkAndroidGuide() {
       assert.equal(await player.evaluate(el => new URL(el.src).pathname), '/embed/' + video);
       assert.deepEqual(await player.evaluate(box), posterSize, 'The player fills the portrait poster frame');
       await tab.$eval('#android-setup', answer => answer.closest('details').querySelector('summary').click());
-      await tab.waitForSelector('details iframe', { hidden: true });
+      await tab.waitForFunction(() => !document.querySelector('.tutorial iframe'));
       await tab.click('.free a');
       await tab.waitForSelector('details[open] .tutorial .film-play', { visible: true });
       for (const section of ['.tutorial', '#film']) {
@@ -266,10 +266,13 @@ async function checkAndroidGuide() {
         await tab.click('#files-tab');
         await tab.waitForSelector('#files-panel', { visible: true });
         assert.equal(await tab.$('.film iframe'), null, 'Switching to Files stops ' + section);
-        await tab.goto(url + '#android-setup');
-        await tab.waitForSelector('[data-youtube-questions]:not([hidden]) details[open] #android-setup', { visible: true });
+        await tab.click('#youtube-tab');
+        assert.equal(await tab.$eval('#android-setup', answer => answer.closest('details').open), true, 'Returning to YouTube keeps the guide open');
         await tab.waitForSelector(section + ' .film-play', { visible: true });
       }
+      await tab.click('#files-tab');
+      await tab.goto(url + '#android-setup');
+      await tab.waitForSelector('[data-youtube-questions]:not([hidden]) details[open] #android-setup', { visible: true });
       await tab.reload();
       await tab.waitForSelector('details[open] #android-setup', { visible: true });
     }

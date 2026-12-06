@@ -33,6 +33,13 @@ const struck = `<mask id="cut1" maskUnits="userSpaceOnUse"><rect x="-4" y="-4" w
   `<g mask="url(#cut1)" fill="#fff">${PLAIN}</g>` +
   `<path d="${STRIKE}" stroke="#fff" stroke-width="${STRIKE_WIDTH}" stroke-linecap="round"/>`;
 
+// The toolbar icons draw the note in a touch warmer paper. Safari paints a
+// grayscale toolbar icon in the system accent colour (blue) wherever the
+// extension is active, and ink and paper are close enough to gray for that.
+// #f4ebdb is the closest to the paper that Safari shows as it is (Safari 27,
+// iOS 27: #f4ecdd still turns blue); raise it if Safari paints it blue again.
+const warmed = (svg) => svg.replace(/#f4ede0/gi, "#f4ebdb");
+
 async function render(page, html, width, height, file) {
   await page.setViewport({ width, height, deviceScaleFactor: 1 });
   await page.setContent(`<!doctype html><body style="margin:0;background:transparent">${html}</body>`, { waitUntil: "load" });
@@ -48,10 +55,10 @@ try {
   const page = await browser.newPage();
   for (const size of [16, 32, 48]) {
     const file = size < 48 ? `musicless-icon-${size}.svg` : "musicless-icon.svg";
-    await render(page, sized(file, size), size, size, join(ROOT, `extension/icons/icon-${size}.png`));
+    await render(page, warmed(sized(file, size)), size, size, join(ROOT, `extension/icons/icon-${size}.png`));
   }
   // 96 px of art inside a 16 px transparent margin, as Chrome asks.
-  const large = `<div style="padding:16px;line-height:0">${sized("musicless-icon.svg", 96)}</div>`;
+  const large = `<div style="padding:16px;line-height:0">${warmed(sized("musicless-icon.svg", 96))}</div>`;
   await render(page, large, 128, 128, join(ROOT, "extension/icons/icon-128.png"));
   copyFileSync(join(ROOT, "extension/icons/icon-128.png"), join(ROOT, "docs/store/store-icon-128.png"));
   const promo = `<div style="width:440px;height:280px;background:${INK};display:grid;place-items:center;line-height:0">${sized("musicless-logo-paper.svg", 320)}</div>`;

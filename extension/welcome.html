@@ -19,7 +19,15 @@
         <section id="setup" class="off">
           <h1 data-i18n="setup_heading"></h1>
           <p><span data-i18n="consent_text"></span> <a id="privacy" target="_blank" rel="noopener noreferrer" data-i18n="link_privacy"></a></p>
+          <!-- Safari: the same click asks to run on YouTube (site-access.js). Its
+               prompt draws Allow for One Day as the main button, so the choice
+               to make stands out here, before the click. -->
+          <div class="access-hint" id="accessHint" hidden>
+            <strong data-i18n="safari_access_title"></strong>
+            <p data-i18n="safari_access_text"></p>
+          </div>
           <div><button type="button" class="primary" id="accept" data-i18n="consent_accept"></button></div>
+          <p class="aside" id="accessDenied" role="alert" data-i18n="safari_access_denied" hidden></p>
         </section>
         <section id="done" class="off">
           <h1 id="doneHeading" tabindex="-1" data-i18n="done_heading"></h1>

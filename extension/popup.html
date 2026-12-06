@@ -19,7 +19,14 @@
     <section id="consent" hidden>
       <h1 data-i18n="setup_heading"></h1>
       <p class="hint"><span data-i18n="consent_text"></span> <a id="privacy" target="_blank" rel="noopener noreferrer" data-i18n="link_privacy"></a></p>
+      <!-- Safari: the same click asks to run on YouTube (site-access.js); the
+           choice to make stands out before the click, as on the first-run page. -->
+      <div class="access-hint" id="accessHint" hidden>
+        <strong data-i18n="safari_access_title"></strong>
+        <p data-i18n="safari_access_text"></p>
+      </div>
       <div class="actions"><button type="button" class="primary" id="accept" data-i18n="consent_accept"></button></div>
+      <p class="hint" id="accessDenied" role="alert" data-i18n="safari_access_denied" hidden></p>
     </section>
 
     <!-- Then the one setting: the row is its switch. -->

@@ -2,8 +2,8 @@
 // then what to expect, where the control is, and the one thing left to do.
 import { localizePage, localizeWithGlyph, t } from "./i18n.js";
 import { loadSettings, onSettingsChanged } from "./settings.js";
+import { IN_SAFARI, hasSiteAccess, onSiteAccessChanged, requestSiteAccess } from "./site-access.js";
 
-const IN_SAFARI = chrome.runtime.getURL("").startsWith("safari-web-extension:");
 const $ = (id) => document.getElementById(id);
 localizePage();
 $("privacy").href = t("link_privacy_url");
@@ -33,15 +33,39 @@ function show(consented) {
   if (celebrate) $("doneHeading").focus();
 }
 
-function render({ consented, autoStart }) {
-  hint(autoStart);
-  show(consented);
+// Musicless is ready once the user turned it on and, in Safari, allowed it on
+// YouTube. Until then the page keeps its one button, which does both.
+let stored = null;
+let access = !IN_SAFARI;
+let denied = false; // Safari's prompt was declined
+function render() {
+  if (!stored) return;
+  show(stored.consented && access);
+  $("accessHint").hidden = access || denied;
+  $("accessDenied").hidden = !denied;
 }
-onSettingsChanged(render);
-loadSettings().then(render);
+function update(settings) {
+  stored = settings;
+  hint(settings.autoStart);
+  render();
+}
+onSettingsChanged(update);
+Promise.all([loadSettings(), hasSiteAccess()]).then(([settings, allowed]) => {
+  access = allowed;
+  update(settings);
+});
+onSiteAccessChanged((allowed) => {
+  access = allowed;
+  if (allowed) denied = false;
+  render();
+});
 $("accept").addEventListener("click", async () => {
+  const allowed = requestSiteAccess(); // first: Safari only prompts during the click
   await chrome.storage.sync.set({ consented: true });
-  show(true);
+  stored = { ...stored, consented: true };
+  access = await allowed;
+  denied = !access;
+  render();
 });
 
 // Opened from a video's button: return to its tab and ask that same document

@@ -1,6 +1,7 @@
 // Toolbar popup: one-time consent, then the default for every video the user opens.
 import { localizePage, localizeWithGlyph, t } from "./i18n.js";
 import { loadSettings } from "./settings.js";
+import { hasSiteAccess, requestSiteAccess } from "./site-access.js";
 
 const $ = (id) => document.getElementById(id);
 localizePage();
@@ -28,14 +29,22 @@ function hint() {
 }
 
 // `consented` stays false until the user turns Musicless on, here or on the first-run page.
-function render(stored) {
+// In Safari, Musicless also needs to be allowed on YouTube: the same button asks.
+function render(stored, access) {
   $("autoStart").checked = stored.autoStart;
   hint();
-  show(stored.consented);
+  show(stored.consented && access);
+  $("accessHint").hidden = access;
 }
-loadSettings().then(render);
+Promise.all([loadSettings(), hasSiteAccess()]).then(([stored, access]) => render(stored, access));
 $("accept").addEventListener("click", async () => {
+  const allowed = requestSiteAccess(); // first: Safari only prompts during the click
   await chrome.storage.sync.set({ consented: true });
+  if (!await allowed) {
+    $("accessHint").hidden = true;
+    $("accessDenied").hidden = false;
+    return;
+  }
   $("done").hidden = false;
   show(true);
   $("autoStart").focus();

@@ -229,6 +229,10 @@ h1:focus-visible {
   cursor: pointer;
 }
 .popup .hint { color: var(--muted); text-wrap: pretty; }
+.popup #accessDenied { margin: 12px 0 0; }
+.popup .access-hint { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.popup .access-hint strong { display: block; font-weight: 600; }
+.popup .access-hint p { margin: 2px 0 0; color: var(--muted); }
 /* Keep helper text below the setting row, outside its hover background. */
 .popup #settings .hint { margin: 0; padding: 0 var(--gutter) 12px; }
 .popup #oneVideo { white-space: pre-line; }

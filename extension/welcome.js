@@ -69,6 +69,13 @@ $("accept").addEventListener("click", async () => {
   render();
   if (access && target && target === videoTab) await returnToVideo(target);
 });
+// Safari: YouTube opens in this tab, not through the link, which on iPhone and
+// iPad may open the YouTube app, where Musicless cannot run.
+$("open").addEventListener("click", (event) => {
+  if (!IN_SAFARI) return;
+  event.preventDefault();
+  chrome.tabs.update({ url: $("open").href });
+});
 
 // Opened from a video's button: return to its tab and ask that same document
 // to reload where it was. A different page later in the tab must be left alone.

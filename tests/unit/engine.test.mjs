@@ -129,7 +129,10 @@ function backgroundSandbox(stored = {}) {
   const later = () => new Promise((resolve) => setTimeout(resolve, 5));
   load("background.js", {
     chrome: {
-      runtime: { onInstalled: { addListener() {} }, onMessage: { addListener: (fn) => { listener = fn; } }, OnInstalledReason: {} },
+      runtime: {
+        getURL: (file) => `chrome-extension://id/${file}`,
+        onInstalled: { addListener() {} }, onMessage: { addListener: (fn) => { listener = fn; } }, OnInstalledReason: {},
+      },
       storage: { local: {
         get: async (key) => {
           const value = storage[key]; // read now, answered later
@@ -388,10 +391,12 @@ test("background.js seeds engineToken and opens welcome on install even when chr
           get: async (key) => (storage[key] ? { [key]: storage[key] } : {}),
           set: async (values) => { Object.assign(storage, values); },
         },
+        sync: { get: async () => ({ consented: false }) },
       },
-      tabs: { query: async () => [], create: async (info) => { created.push(info.url); } },
+      tabs: { onCreated: { addListener() {} }, query: async () => [], create: async (info) => { created.push(info.url); } },
     },
     crypto: { randomUUID: () => "seeded-token" },
+    setTimeout() {}, // Safari's own nudge (safari-setup.test.mjs) waits here
   });
   onInstalled({ reason: "install" });
   await flush();

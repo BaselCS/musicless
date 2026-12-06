@@ -30,6 +30,7 @@
   "setup_heading": { "message": "شاهد YouTube بدون موسيقى" },
   "consent_text": {"message": "تستخدم إضافة «بلا موسيقى» صوت فيديوهات YouTube التي تشاهدها لإزالة معظم الموسيقى، على جهازك فقط. لا تحفظ الصوت ولا ترسله إلى أي مكان. قد يزامن متصفحك إعداداتك."},
   "consent_accept": {"message": "تفعيل «بلا موسيقى»", "description": "The affirmative choice under the local-audio disclosure."},
+  "consent_accept_return": {"message": "تفعيل «بلا موسيقى» والعودة إلى الفيديو", "description": "Consent button when setup was opened from a video's button: it turns Musicless on and goes back to the video."},
   "safari_access_title": {"message": "عندما يسألك Safari، اختر «السماح دائمًا»", "description": "Safari only, highlighted just above the consent button: Safari’s prompt follows the click and draws Allow for One Day as its main button. Always Allow is Safari’s own button label (السماح دائمًا in Arabic Safari); keep the no-break space."},
   "safari_access_text": {"message": "أما «السماح ليوم واحد» فيعمل حتى الغد فقط.", "description": "Safari only, under safari_access_title: why not the other choice. Allow for One Day is Safari’s own button label (السماح ليوم واحد in Arabic Safari)."},
   "safari_access_denied": {"message": "لا يمكن لإضافة «بلا موسيقى» أن تعمل حتى يسمح لها Safari بالعمل على YouTube. فعّلها مرة أخرى واختر «السماح دائمًا».", "description": "Safari only, under the consent button, after the user declined Safari’s prompt to run on YouTube."},

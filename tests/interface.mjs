@@ -14,7 +14,9 @@ import { serve } from "./serve.mjs";
 const report = new Report(process.env.REPORT ?? "interface");
 const server = await serve(process.argv[2] ?? `${WORK}/media`, Number(process.env.PORT ?? 0));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const playerURL = `${origin}/player.html?media=${process.env.MEDIA_SET ?? "synth"}&variant=webm-opus&muted=1&autoplay=1`;
+// Starting at once, the player could append cached audio on a reload before the
+// content script says that Musicless is on; YouTube's player takes far longer.
+const playerURL = `${origin}/player.html?media=${process.env.MEDIA_SET ?? "synth"}&variant=webm-opus&muted=1&autoplay=1&start=300`;
 const { browser, extensionId } = await launch({ consented: false });
 
 async function step(name, fn) {
@@ -22,10 +24,10 @@ async function step(name, fn) {
   catch (error) { report.record(name, false, { error: error.message.slice(0, 600) }); }
 }
 
-async function back(welcome) {
+async function turnOn(welcome) {
   // The browser can close setup before replying to mouse-up: what counts is that it closes.
-  welcome.click("#back").catch(() => {});
-  if (!(await closes(welcome, 10000))) throw new Error("Back did not close setup");
+  welcome.click("#accept").catch(() => {});
+  if (!(await closes(welcome, 10000))) throw new Error("turning on did not return to the video");
 }
 
 // The first-run page the extension opens after `action` (a click on its button).
@@ -89,25 +91,23 @@ async function playerUI(page, shorts = false) {
 }
 
 try {
-  await step("Back reloads a previously loaded muted video before missed capture is reported", () => fromVideo(async (page, welcome) => {
-    await welcome.click("#accept");
-    await welcome.waitForSelector("#back", { visible: true });
+  await step("turning on from a video reloads a previously loaded muted video before missed capture is reported", () => fromVideo(async (page, welcome) => {
     // Firefox for Android exposes tabs but no windows API.
     await welcome.evaluate(() => Object.defineProperty(chrome, "windows", { value: undefined, configurable: true }));
     const before = await frameState(page);
     assert(!before.attached && !before.failure, "the muted video must not have reported missed capture yet");
     const navigation = page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 15000 });
-    await back(welcome);
+    await turnOn(welcome);
     await navigation;
     await page.waitForFunction(() => window.playerReady === true);
     await page.$eval("video", video => { video.muted = false; });
-    const after = await waitFor(page, s => s.status === "failed" || (s.status === "on" && !s.holding), { label: "unmuted after Back" });
+    const after = await waitFor(page, s => s.status === "failed" || (s.status === "on" && !s.holding), { label: "unmuted after returning" });
     assert.equal(after.status, "on"); assert(!after.failure);
     return { attachedBefore: before.attached, statusAfter: after.status, failureAfter: after.failure ?? null };
   }));
 
   for (const hostname of ["localhost", "127.0.0.1"]) {
-    await step(`Back leaves a replacement document on ${hostname} untouched`, () => fromVideo(async (page, welcome) => {
+    await step(`turning on leaves a replacement document on ${hostname} untouched`, () => fromVideo(async (page, welcome) => {
       await page.evaluate(() => window.addEventListener("pageshow", event => { window.restoredFromCache = event.persisted; }));
       const replacement = new URL(playerURL); replacement.hostname = hostname; replacement.searchParams.set("replacement", "1");
       await page.goto(replacement.href);
@@ -121,11 +121,11 @@ try {
       page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations++; });
       await bringToFront(welcome);
       await welcome.click("#accept");
-      await welcome.waitForSelector("#back", { visible: true });
-      await back(welcome);
+      await welcome.waitForSelector("#open", { visible: true });
       await sleep(800);
       assert.equal(navigations, 0);
       assert.equal(await page.$eval("#draft", el => el.value), "Unsaved draft");
+      assert.equal(await welcome.$eval("#back", el => el.hidden), true, "setup stays, without the way back");
       await page.goBack({ waitUntil: "load" });
       await sleep(800);
       assert.equal(navigations, 1, "no reload should be left queued for the old document");
@@ -134,7 +134,7 @@ try {
     }));
   }
 
-  await step("Back reloads the requesting embedded player without reloading its surrounding page", async () => {
+  await step("turning on reloads the requesting embedded player without reloading its surrounding page", async () => {
     await setSettings(browser, extensionId, { consented: false });
     const page = await newPage(browser);
     let welcome;
@@ -144,14 +144,12 @@ try {
       await frame.waitForFunction(() => window.playerReady && document.querySelector("video").currentTime > 1);
       welcome = await welcomeAfter(() => frame.click(".musicless-btn"));
       await welcome.waitForSelector("#accept", { visible: true });
-      await welcome.click("#accept");
-      await welcome.waitForSelector("#back", { visible: true });
       const target = await welcome.evaluate(() => chrome.storage.session.get("videoTab").then(s => s.videoTab));
       assert(target.frameId > 0, "setup must remember the child frame");
       let outerNavigations = 0;
       page.on("framenavigated", f => { if (f === page.mainFrame()) outerNavigations++; });
       const navigation = frame.waitForNavigation({ waitUntil: "domcontentloaded" });
-      await back(welcome);
+      await turnOn(welcome);
       await navigation;
       await frame.waitForFunction(() => window.playerReady === true);
       assert.equal(outerNavigations, 0);

@@ -197,7 +197,7 @@ function applyConsent() {
 
 onSettingsChanged(applyConsent);
 
-// "Back to the video" targets the document that opened setup. Reload its visible
+// The first-run page returns to the document that opened it. Reload its visible
 // video where it is now, even if muted audio has not reported a missed capture.
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type !== "reload") return;

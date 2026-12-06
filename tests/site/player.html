@@ -16,7 +16,8 @@
 // of look-ahead), realm=frame (use another frame's MediaSource, which Musicless
 // cannot see), worker=1 (Media Source in a dedicated worker, attached through
 // srcObject), muted=1 (muted before the source loads), autoplay=1 (the page
-// starts playback itself, without a user gesture). A player.json with
+// starts playback itself, without a user gesture), start=<ms> (wait before
+// loading, as a site's player script takes a moment). A player.json with
 // "clearkey" plays ClearKey-encrypted media. window.switchAudio(media) moves
 // the audio to another media set's track at the playhead, like a player
 // switching to another language.
@@ -182,7 +183,8 @@ async function load(media, variant, slice = 200_000, gapMs = 0) {
 }
 
 window.load = load;
-load(params.get("media"), params.get("variant"), Number(params.get("slice") || 200_000)).then(() => {
+(params.has("start") ? new Promise((resolve) => setTimeout(resolve, Number(params.get("start")))) : Promise.resolve())
+  .then(() => load(params.get("media"), params.get("variant"), Number(params.get("slice") || 200_000))).then(() => {
   if (params.get("autoplay") === "1") video.play().catch((error) => log(`autoplay refused: ${error.name}`));
 });
 </script>

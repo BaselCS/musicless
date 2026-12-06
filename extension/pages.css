@@ -173,6 +173,84 @@ h1:focus-visible {
 [lang="ar"] .welcome .steps li { font-size: 17px; line-height: 28px; }
 [lang="ar"] .welcome section p.aside { font-size: 15px; line-height: 24px; }
 
+/* ---- Safari: the first-run page as Apple draws setup screens, like the
+   companion app (safari/Shared (App)/Resources/Style.css): the system's type
+   and label colours, the app's icon, a capsule button, and the next steps as
+   rows with symbols. welcome.js sets .safari. On iPhone and iPad the text
+   follows the reader's text size (Dynamic Type). ---- */
+:root.safari {
+  --bg: #ffffff;
+  --text: #000000;
+  --muted: rgba(60, 60, 67, 0.6); /* secondary label */
+  --alert: #ff3b30;
+  --icon-edge: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  :root.safari {
+    --bg: #000000;
+    --text: #ffffff;
+    --muted: rgba(235, 235, 245, 0.6);
+    --alert: #ff453a;
+    --icon-edge: rgba(255, 255, 255, 0.16);
+  }
+}
+/* A Mac window is dark grey, not black. */
+@media (pointer: fine) and (prefers-color-scheme: dark) {
+  :root.safari { --bg: #1e1e1e; }
+}
+:root.safari body { font: 17px/1.3 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+@media (pointer: coarse) {
+  :root.safari body { font: -apple-system-body; line-height: 1.3; }
+}
+:root.safari .welcome main { max-width: 440px; padding: clamp(32px, 9vh, 104px) 20px 40px; }
+:root.safari .welcome .brand { width: 80px; height: 80px; margin-bottom: 24px; border-radius: 19px; box-shadow: 0 0 0 1px var(--icon-edge); }
+:root.safari .welcome .step-count { margin: 0 0 6px; font-size: 0.882em; font-weight: 600; } /* Subheadline */
+/* With the ID: the shared rule sizes the setup heading by the window. */
+:root.safari .welcome h1,
+:root.safari .welcome #setup h1 { margin: 0 0 10px; font-family: inherit; font-size: 2em; line-height: 1.2; font-weight: 700; } /* Large Title */
+:root.safari .welcome h1:focus { outline: none; } /* focused only so VoiceOver reads the new state */
+:root.safari .welcome section p { max-width: none; margin: 0; color: var(--muted); font-size: 1em; line-height: 1.3; }
+:root.safari .welcome section > div { margin-top: 32px; }
+:root.safari .welcome section p.aside { margin-top: 14px; font-size: 0.882em; line-height: 1.3; }
+/* The choice to make in Safari's prompt, which draws Allow for One Day as its
+   main button: a filled card just above the button. */
+:root.safari .welcome .access-hint { margin-top: 24px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+:root.safari .welcome .access-hint:not([hidden]) + div { margin-top: 20px; }
+:root.safari .welcome .access-hint strong { display: block; font-weight: 600; color: var(--text); }
+:root.safari .welcome section .access-hint p { margin-top: 2px; font-size: 0.882em; }
+:root.safari .welcome #accessDenied { color: var(--alert); }
+:root.safari .welcome a:not(.button) { color: var(--text); text-decoration: none; }
+:root.safari .welcome a:not(.button):hover { text-decoration: underline; }
+:root.safari .welcome button.primary,
+:root.safari .welcome a.button { width: 100%; min-height: 50px; padding: 14px 20px; border-radius: 999px; font-size: 1em; font-weight: 600; line-height: 1.3; }
+/* A Mac window has room for the heading on one line and a button of its own width. */
+@media (pointer: fine) {
+  :root.safari .welcome main { max-width: 540px; }
+  :root.safari .welcome button.primary,
+  :root.safari .welcome a.button { width: auto; min-width: 240px; min-height: 44px; padding: 11px 28px; }
+}
+/* The next steps: a symbol in the button's colour, a title and a line. Each
+   symbol is a ring with a sign inside: play, a clock, then the player's own
+   button. */
+:root.safari .welcome .steps { display: grid; gap: 20px; max-width: none; margin: 28px 0 0; padding: 0; list-style: none; }
+:root.safari .welcome .steps li { display: grid; grid-template-columns: 28px 1fr; column-gap: 16px; margin: 0; padding: 0; font-size: 1em; line-height: 1.3; }
+:root.safari .welcome .steps li::before {
+  --ring: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><circle cx='14' cy='14' r='12.4' fill='none' stroke='black' stroke-width='2.2'/></svg>");
+  content: "";
+  grid-row: 1 / span 2;
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  -webkit-mask: var(--ring) center / contain no-repeat, var(--sign) center / 58% no-repeat;
+  mask: var(--ring) center / contain no-repeat, var(--sign) center / 58% no-repeat;
+}
+:root.safari .welcome .steps strong { font-family: inherit; font-weight: 600; color: var(--text); }
+:root.safari .welcome section .steps p { margin: 2px 0 0; }
+:root.safari .welcome .steps .glyph { background: var(--muted); }
+:root.safari .welcome .steps li:nth-child(1)::before { --sign: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4.5 2.4v11.2c0 .9 1 1.4 1.7.9l8.4-5.6c.7-.4.7-1.4 0-1.8L6.2 1.5c-.7-.5-1.7 0-1.7.9Z'/></svg>"); }
+:root.safari .welcome .steps li:nth-child(2)::before { --sign: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M8 1.5V8l4.2 2.6'/></svg>"); }
+:root.safari .welcome .steps li:nth-child(3)::before { --sign: url(icons/player-on.svg); }
+
 /* The player button's glyph inside a sentence, in the text's own colour. */
 .glyph {
   display: inline-block;

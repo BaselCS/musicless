@@ -16,8 +16,12 @@
            the first becomes the second. Until the user chooses, Musicless reads
            no audio: only "Turn on Musicless" starts it. -->
       <div class="states">
+        <!-- Safari words some texts as a second step (data-i18n-safari,
+             welcome.js): the companion app's step 1 turns Musicless on in
+             Safari's settings, and this page finishes setup. -->
         <section id="setup" class="off">
-          <h1 data-i18n="setup_heading"></h1>
+          <p class="step-count" data-i18n-safari="safari_setup_step" hidden></p>
+          <h1 data-i18n="setup_heading" data-i18n-safari="safari_setup_heading"></h1>
           <p><span data-i18n="consent_text"></span> <a id="privacy" target="_blank" rel="noopener noreferrer" data-i18n="link_privacy"></a></p>
           <!-- Safari: the same click asks to run on YouTube (site-access.js). Its
                prompt draws Allow for One Day as the main button, so the choice
@@ -30,7 +34,7 @@
           <p class="aside" id="accessDenied" role="alert" data-i18n="safari_access_denied" hidden></p>
         </section>
         <section id="done" class="off">
-          <h1 id="doneHeading" tabindex="-1" data-i18n="done_heading"></h1>
+          <h1 id="doneHeading" tabindex="-1" data-i18n="done_heading" data-i18n-safari="safari_done_heading"></h1>
           <ol class="steps">
             <li style="--order:0"><strong id="step1Title" data-i18n="done_step1_title"></strong><p id="step1Text" data-i18n="done_step1_text"></p></li>
             <li style="--order:1"><strong data-i18n="done_step2_title"></strong><p data-i18n="done_step2_text"></p></li>

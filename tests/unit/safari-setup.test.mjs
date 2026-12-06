@@ -237,6 +237,13 @@ function page(file, { granted, consented = false }) {
   return { handlers, elements, stored, tabCalls, rootClasses, safariTexts };
 }
 
+test("in Safari the welcome page takes the companion app's look and words itself as setup's second step", () => {
+  const { rootClasses, safariTexts } = page("welcome.js", { granted: false });
+  assert.deepEqual(rootClasses, ["safari"]);
+  assert.deepEqual(safariTexts.map(({ textContent, hidden }) => [textContent, hidden]),
+    [["safari_setup_step", false], ["safari_setup_heading", false]]);
+});
+
 test("declining Safari's prompt keeps the welcome page on its one button and says why", async () => {
   const { handlers, elements, stored } = page("welcome.js", { granted: false });
   await flush();

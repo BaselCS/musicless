@@ -6,6 +6,16 @@ import { IN_SAFARI, hasSiteAccess, onSiteAccessChanged, requestSiteAccess } from
 
 const $ = (id) => document.getElementById(id);
 localizePage();
+// Safari draws the page as Apple draws setup screens, like the companion app
+// (pages.css), and words it as the second step of setup: the app's first turns
+// Musicless on in Safari's settings, and this page finishes it.
+if (IN_SAFARI) {
+  document.documentElement.classList.add("safari");
+  for (const element of document.querySelectorAll("[data-i18n-safari]")) {
+    element.textContent = t(element.dataset.i18nSafari);
+    element.hidden = false;
+  }
+}
 $("privacy").href = t("link_privacy_url");
 const brand = document.querySelector(".brand");
 let currentConsent = null;

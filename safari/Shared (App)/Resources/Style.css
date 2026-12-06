@@ -1,31 +1,27 @@
+/* Apple's system colors (label, secondary and tertiary label, green); the
+   button keeps Musicless's own colors, as Apple apps use their tint. */
 :root {
     color-scheme: light dark;
     --bg: #ffffff;
-    --surface: #f6f4f0;
-    --text: #1f1d1a;
-    --muted: #5a5752;
-    --border: rgba(31, 29, 26, 0.12);
-    --accent: #1f1d1a;
-    --on-accent: #f4ede0;
-    --ok: #1b6b3a;
-    --ok-bg: rgba(27, 107, 58, 0.11);
-    --warn: #8a5600;
-    --warn-bg: rgba(138, 86, 0, 0.10);
+    --label: #000000;
+    --secondary: rgba(60, 60, 67, 0.6);
+    --tertiary: rgba(60, 60, 67, 0.3);
+    --tint: #1f1d1a;
+    --on-tint: #f4ede0;
+    --green: #34c759;
+    --icon-edge: transparent;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #1c1c1e;
-        --surface: #272624;
-        --text: #f2efe9;
-        --muted: #b0aca4;
-        --border: rgba(244, 237, 224, 0.14);
-        --accent: #f4ede0;
-        --on-accent: #1f1d1a;
-        --ok: #6cd494;
-        --ok-bg: rgba(108, 212, 148, 0.15);
-        --warn: #f0b85c;
-        --warn-bg: rgba(240, 184, 92, 0.14);
+        --bg: #000000;
+        --label: #ffffff;
+        --secondary: rgba(235, 235, 245, 0.6);
+        --tertiary: rgba(235, 235, 245, 0.3);
+        --tint: #f4ede0;
+        --on-tint: #1f1d1a;
+        --green: #30d158;
+        --icon-edge: rgba(255, 255, 255, 0.16);
     }
 }
 
@@ -35,233 +31,234 @@
     user-select: none;
 }
 
-html {
-    height: 100%;
+[hidden] {
+    display: none !important;
 }
 
-html, body {
+html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+
+/* iOS text follows the reader's text size (Dynamic Type): 17 pt body by
+   default, and every other size is relative to it. */
+body {
     margin: 0;
     min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: calc(40px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
     background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic", "Geeza Pro", system-ui, sans-serif;
+    color: var(--label);
+    font: 17px -apple-system, system-ui, sans-serif;
+    font: -apple-system-body;
+    line-height: 1.3;
     -webkit-font-smoothing: antialiased;
 }
 
-body {
-    display: flex;
-    justify-content: center;
-    padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
-}
-
-body.platform-mac {
-    padding: 28px 32px 24px;
+h1, h2, p {
+    margin: 0;
 }
 
 .shell {
-    width: 100%;
-    max-width: 440px;
-    margin: auto 0;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
-
-.hero {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.mark {
-    width: 56px;
-    height: 56px;
-    flex: none;
-    border-radius: 13px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
-}
-
-.hero-text {
-    min-width: 0;
-}
-
-h1 {
-    margin: 0;
-    font-size: 22px;
-    line-height: 1.2;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-}
-
-.subtitle {
-    margin: 4px 0 0;
-    font-size: 14px;
-    line-height: 1.45;
-    color: var(--muted);
-}
-
-.status-pill {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-    background: var(--warn-bg);
-    color: var(--warn);
-}
-
-.status-pill[hidden] {
-    display: none;
-}
-
-.status-pill.is-enabled {
-    background: var(--ok-bg);
-    color: var(--ok);
-}
-
-.status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: currentColor;
-    flex: none;
-}
-
-.card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 18px 18px 16px;
-}
-
-.section-label {
-    margin: 0 0 12px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-}
-
-.steps {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    counter-reset: step;
-}
-
-.steps li {
-    counter-increment: step;
-    display: flex;
-    align-items: flex-start;
-    gap: 11px;
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-.steps li::before {
-    content: counter(step);
-    flex: none;
-    width: 22px;
-    height: 22px;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 1px;
-}
-
-.step-body {
     flex: 1;
-    min-width: 0;
-}
-
-.step-body strong {
-    font-weight: 600;
-}
-
-.domains {
-    display: inline-block;
-    direction: ltr;
-    unicode-bidi: isolate;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 12.5px;
-    color: var(--text);
-}
-
-.actions {
-    display: flex;
-}
-
-button.primary {
     width: 100%;
-    appearance: none;
-    border: 0;
-    border-radius: 12px;
-    padding: 12px 18px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.15s ease, transform 0.1s ease;
-}
-
-button.primary:hover {
-    opacity: 0.9;
-}
-
-button.primary:active {
-    transform: scale(0.99);
-}
-
-button.primary:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
-.tip {
-    margin: 0;
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: var(--muted);
-}
-
-.footer {
+    max-width: 480px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding-top: 4px;
-    font-size: 12px;
-    line-height: 1.45;
-    color: var(--muted);
-}
-
-.version {
-    direction: ltr;
-    unicode-bidi: isolate;
-    flex: none;
-    opacity: 0.75;
+    flex-direction: column;
+    text-align: center;
 }
 
 body:not(.platform-mac):not(.platform-ios) .shell {
     visibility: hidden;
 }
 
-body:not(.platform-ios) .platform-ios {
-    display: none;
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
 }
 
-body:not(.platform-mac) .platform-mac {
-    display: none;
+.mark {
+    flex: none;
+    width: 80px;
+    height: 80px;
+    margin-bottom: 8px;
+    border-radius: 19px;
+    box-shadow: 0 0 0 1px var(--icon-edge);
+}
+
+h1 {
+    font-size: 2em; /* Large Title, 34 pt */
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.subtitle {
+    color: var(--secondary);
+    text-wrap: balance;
+}
+
+.step {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.step-count {
+    font-size: 0.882em; /* Subheadline, 15 pt */
+    font-weight: 600;
+    color: var(--secondary);
+}
+
+.step-title {
+    font-size: 1.294em; /* Title 2, 22 pt */
+    line-height: 1.25;
+    font-weight: 700;
+    text-wrap: balance;
+}
+
+.step-text {
+    text-wrap: balance;
+}
+
+.path {
+    margin-top: 2px;
+    font-size: 0.882em;
+    color: var(--secondary);
+    text-wrap: balance;
+}
+
+.check {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 6px;
+    color: var(--green);
+}
+
+.actions {
+    margin-top: auto;
+    padding-top: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.note {
+    font-size: 0.882em;
+    color: var(--secondary);
+    text-wrap: balance;
+}
+
+/* A capsule button, as iOS 26 and macOS 26 draw them. */
+.button {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    min-height: 50px;
+    padding: 14px 20px;
+    background: var(--tint);
+    color: var(--on-tint);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.button:active {
+    opacity: 0.7;
+}
+
+.button:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 3px;
+}
+
+.version {
+    margin-top: 4px;
+    font-size: 0.765em; /* Footnote, 13 pt */
+    color: var(--tertiary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* A large iPad screen: keep the button with the step rather than at the far
+   bottom of the screen. */
+@media (min-width: 700px) and (min-height: 700px) {
+    body:not(.platform-mac) .shell {
+        flex: none;
+        margin: auto 0;
+    }
+}
+
+/* The Mac: the window's own background shows through, text and buttons use
+   Mac sizes, and the button sits centered at the bottom. */
+body.platform-mac {
+    padding: 40px 40px 28px;
+    background: transparent;
+    font: 13px -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.38;
+    --label: rgba(0, 0, 0, 0.85);
+    --secondary: rgba(0, 0, 0, 0.5);
+    --tertiary: rgba(0, 0, 0, 0.26);
+}
+
+@media (prefers-color-scheme: dark) {
+    body.platform-mac {
+        --label: rgba(255, 255, 255, 0.85);
+        --secondary: rgba(255, 255, 255, 0.55);
+        --tertiary: rgba(255, 255, 255, 0.25);
+    }
+}
+
+.platform-mac .mark {
+    width: 96px;
+    height: 96px;
+    border-radius: 23px;
+}
+
+.platform-mac h1 {
+    font-size: 26px;
+}
+
+.platform-mac .step {
+    margin-top: 28px;
+    gap: 4px;
+}
+
+.platform-mac .step-title {
+    font-size: 17px;
+}
+
+.platform-mac .step-count,
+.platform-mac .path,
+.platform-mac .note {
+    font-size: 12px;
+}
+
+.platform-mac .check {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 4px;
+}
+
+.platform-mac .actions {
+    align-items: center;
+    gap: 8px;
+}
+
+.platform-mac .button {
+    min-height: 32px;
+    min-width: 200px;
+    padding: 7px 22px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.platform-mac .version {
+    font-size: 11px;
 }

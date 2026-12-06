@@ -9,38 +9,43 @@
     <script src="../Script.js" defer></script>
 </head>
 <body>
+    <!-- Laid out like Apple's own setup screens: the app up top, the one step
+         to take now in the middle, and its button at the bottom. Script.js
+         shows step 1 until Safari says Musicless is on, then sends the user on
+         to Safari, where the Musicless page is step 2. -->
     <main class="shell">
         <header class="hero">
-            <svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 100 100">
+            <svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 100 100">
                 <rect width="100" height="100" rx="24" fill="#1f1d1a"/>
                 <path transform="matrix(0.9222 0 0 0.9222 7.46 3.72)" d="M52.37 43.18 47.51 46.82 45.64 40.04 41.02 42.84 50.11 11.15 60.68 14.18 60.68 14.19C61.33 17.65 63.78 20.98 66.45 24.62C70.58 30.23 75.25 36.58 74.66 45.24C74.1 54.44 69.29 60.35 63.58 63.91C61.95 64.9 60.3 63.39 61.37 61.82C64.65 56.93 66.49 51.22 64.42 46.47C62.51 42.28 58.87 38.63 54.48 35.81ZM18.24 82.37C15.65 75.97 20.61 67.93 29.32 64.41C32.77 63.02 36.29 62.54 39.44 62.88V54.96L43.11 51L46.78 57L50.44 52.16V72.91C50.45 73.1 50.45 73.3 50.44 73.49V74.7H50.34C49.6 79.81 45.19 84.96 38.68 87.59C29.98 91.11 20.82 88.77 18.24 82.37Z" fill="#f4ede0"/>
             </svg>
-            <div class="hero-text">
-                <h1 id="title">Musicless</h1>
-                <p id="subtitle" class="subtitle"></p>
-            </div>
+            <h1 id="title">Musicless</h1>
+            <p id="subtitle" class="subtitle"></p>
         </header>
 
-        <div id="status-pill" class="status-pill" hidden>
-            <span class="status-dot" aria-hidden="true"></span>
-            <span id="status-text"></span>
-        </div>
-
-        <section class="card" aria-labelledby="steps-heading">
-            <h2 id="steps-heading" class="section-label"></h2>
-            <ol id="steps" class="steps"></ol>
+        <section id="step-enable" class="step" aria-labelledby="enable-title" hidden>
+            <p id="enable-count" class="step-count"></p>
+            <h2 id="enable-title" class="step-title"></h2>
+            <p id="enable-text" class="step-text"></p>
+            <p id="enable-path" class="path" hidden></p>
         </section>
 
-        <div class="actions platform-mac">
-            <button id="open-preferences" type="button" class="primary"></button>
+        <section id="step-on" class="step" aria-labelledby="on-title" hidden>
+            <svg class="check" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="32" fill="currentColor"/>
+                <path d="M19.5 33.5 27.5 41.5 45 23.5" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2 id="on-title" class="step-title"></h2>
+            <p id="on-text" class="step-text"></p>
+        </section>
+
+        <div class="actions">
+            <p id="settings-failed" class="note" role="status" hidden></p>
+            <p id="safari-link-fallback" class="note" role="status" hidden></p>
+            <button id="open-settings" type="button" class="button" hidden></button>
+            <button id="open-safari" type="button" class="button" hidden></button>
+            <p id="version" class="version" hidden></p>
         </div>
-
-        <p id="mobile-tip" class="tip platform-ios"></p>
-
-        <footer class="footer">
-            <span id="privacy"></span>
-            <span id="version" class="version" hidden></span>
-        </footer>
     </main>
 </body>
 </html>

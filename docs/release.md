@@ -250,9 +250,9 @@ and `Info.plist`, so incremental copies do not `--delete`).
 2. Archive **Musicless (macOS)** (`Any Mac`) and **Musicless (iOS)** (`Any iOS Device`),
    then choose **Distribute App → App Store Connect** to upload both builds.
 3. Verify the uploaded build through **TestFlight** on Mac, iPhone, and iPad
-   (enable the extension in Safari Settings, allow all three YouTube domains,
-   turn Musicless on, and check Watch, Short, Embed, Silent mode, fullscreen,
-   and multi-tab return).
+   (from a fresh install: Open Settings, or Open Safari Settings on Mac, turn the
+   extension on, Continue in Safari, Turn on Musicless and Always Allow; then
+   check Watch, Short, Embed, Silent mode, fullscreen, and multi-tab return).
 4. Fill in App Store Connect using [app-store-listing.md](app-store-listing.md)
    (English + Arabic copy, **Data Not Collected** privacy label, screenshots,
    and App Review Notes) and submit for review.

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Safari setup is one switch in Safari Settings and one tap in Safari. Turning
+  Musicless on in Safari now also asks Safari for YouTube in a single prompt
+  (Always Allow), so nobody has to allow each YouTube site in Settings, and the
+  Musicless page comes forward in Safari until setup is done. The companion app
+  guides the first step, laid out like Apple’s own setup screens, and moves on
+  by itself once Musicless is on in Safari; the Musicless page in Safari has
+  the same look and finishes setup.
+- Safari shows Musicless’s toolbar button in its own colours where Musicless
+  is active, instead of painting it blue.
+- Turning Musicless on from a video’s button goes straight back to that video,
+  which reloads where it was, instead of showing Back to the video first.
+- The Safari app needs iOS and iPadOS 26.2 or later.
+
 ## [1.2.0] - 2026-11-30
 
 ### Added

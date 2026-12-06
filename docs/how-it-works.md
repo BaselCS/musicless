@@ -32,11 +32,11 @@ video plays, and plays them in place of the original track.
 | `tab-worker.js` | Per tab: demuxes (`demux.js`), decodes with WebCodecs (or Web Audio in the extension frame when the worker lacks `AudioDecoder`), resamples to 44.1 kHz, computes the STFT (`dsp.js`), sends it to the model, synthesizes the voices and crossfades the window edges. Keeps at most 64 MiB of audio per video (16 MiB in Safari) and nothing more than 15 minutes behind the playhead, and separates again whatever the player replaced. |
 | `model-client.js` | Per-tab connection to the model worker: readiness, request IDs, deadlines and heartbeat. Reports failures back to the tab worker without depending on its stream or scheduling state. |
 | `model-worker.js`, `model.js` | Runs the model (one shared worker across tabs in Chrome and Firefox; a dedicated worker per tab in Safari because WebKit's `SharedWorker` cannot load `safari-web-extension://` imports). A priority queue puts the chunk a playing video needs first. |
-| `failures.js`, `navigation.js` | Failure messages and recovery actions in one policy; position-preserving page reloads shared by recovery and Back to the video. |
+| `failures.js`, `navigation.js` | Failure messages and recovery actions in one policy; position-preserving page reloads shared by recovery and the return to the video. |
 | `player-glyph.js` | Geometry shared by the player button and the static glyph generator in `tools/icons.mjs`. |
 | `grid.js` | The model's numbers and the fixed window grid, shared by both sides (`tests/reference.py` mirrors them). |
 | `stretch.js`, `third_party/soundtouch` | Pitch-preserving time-stretch for speeds other than 1x, made a slice at a time from where playback is. |
-| `popup.*`, `welcome.*`, `background.js`, `settings.js` | The toolbar popup, the first-run page, and the stored values: the automatic-removal setting and whether the user chose **Turn on Musicless** (`chrome.storage.sync`), the frame's token (`chrome.storage.local`), and the tab/frame/document identifiers for **Back to the video**, cleared on return or browser-session end (`chrome.storage.session`). |
+| `popup.*`, `welcome.*`, `background.js`, `settings.js`, `site-access.js` | The toolbar popup, the first-run page, and the stored values: the automatic-removal setting and whether the user chose **Turn on Musicless** (`chrome.storage.sync`), the frame's token (`chrome.storage.local`), and the tab/frame/document identifiers for **Back to the video**, cleared on return or browser-session end, and in Safari how often setup was brought forward (`chrome.storage.session`). `site-access.js` asks Safari to allow Musicless on YouTube (Browser quirks). |
 
 ## Where to make a change
 
@@ -51,7 +51,7 @@ video plays, and plays them in place of the original track.
 | Change build inputs | `tools/dependencies.json` holds verified download/model pins; `tools/model-requirements.txt` constrains both the model build and test NumPy. |
 | Add test recording or introspection | `tests/diagnostics/`; the harness instruments a disposable extension copy. Nothing there is packaged. |
 | Carry on when Firefox updates or removes Musicless | `audio.js` (the leash and taking a video over), `main.js` (the earlier copy's leftovers, saying it runs), `playback-intent.js` (the hold mark) and `capture.js` (the reload). See Browser quirks. |
-| Safari Web Extension & container app | `tools/safari-manifest.mjs`, `extension/safari-silence.js`, `scripts/package-safari.sh`, and `safari/` (universal macOS/iOS/iPadOS Xcode project). See Browser quirks. |
+| Safari Web Extension & container app | `tools/safari-manifest.mjs`, `extension/safari-silence.js`, `scripts/package-safari.sh`, and `safari/` (universal macOS/iOS/iPadOS Xcode project). Setup: `extension/site-access.js`, the nudge in `background.js`, and the companion app's `safari/Shared (App)/`. See Browser quirks. |
 
 Keep page-world capture separate from privileged extension code. The classic
 content bundle and worker modules have different loading and security rules.
@@ -125,11 +125,13 @@ audio and asks the user to choose **Turn on Musicless** (the toolbar popup shows
 same words and the same button). Until then Musicless reads no audio: capture
 keeps only format headers, no session routes or separates anything, and the
 button on the player ("Turn on Musicless", the note with a small dot) opens the
-first-run page. Opened that way, the page ends with **Back to the video**: the
-background script kept the tab, frame and document that asked. The page focuses
-that tab and reloads where the video is, including when muted, only if the
-original document is still active in that frame. If the tab has navigated
-elsewhere, the new page is left alone.
+first-run page. Opened that way, its button reads **Turn on and return to
+video**: the background script kept the tab, frame and document that asked. The
+video reloads where it was, including when muted, only if the original document
+is still active in that frame; then the page focuses that tab and closes. If
+the tab has navigated elsewhere, the new page is left alone and the first-run
+page stays. **Back to the video** does the same once Musicless was turned on
+elsewhere (the popup).
 Neither focusing the tab nor messaging that document needs an extra permission.
 A video whose audio went by before Musicless was turned on is not
 shown as a failure: its dialog says "Musicless is on" and offers **Reload page**.
@@ -262,6 +264,18 @@ on iPhone), and the worker keeps at most 64 MiB of encoded audio per video
     waking an idle background script, and `welcome.js` scopes
     `tabs.sendMessage` by `documentId` alone (Safari rejects passing both
     `frameId` and `documentId`).
+  - Safari asks before an extension runs on a website, even one its manifest
+    names. The click on **Turn on Musicless** (first-run page or popup) also
+    asks for every YouTube site in one Safari prompt (`site-access.js`), and
+    Musicless is set up only once both are done. Until then, `background.js`
+    brings the first-run page forward when the user opens a tab (the companion
+    app's **Continue in Safari** opens YouTube in one) or Safari starts the
+    event page, at most twice per Safari session (`setupNudges`). The companion
+    app only guides turning the extension on in Safari's settings, which Safari
+    reports to it, then sends the user on to Safari.
+  - Safari paints a grayscale toolbar icon in the system accent colour wherever
+    the extension is active, so the toolbar icons draw the note in a slightly
+    warmer paper (`#f4ebdb`, `tools/icons.mjs`) that Safari shows as it is.
 
 ## Messages
 

@@ -37,12 +37,14 @@ function engineToken() {
   return next;
 }
 
-const OFFSCREEN_URL = chrome.runtime.getURL("offscreen.html");
-const EXTENSION_ORIGIN = chrome.runtime.getURL("");
+const OFFSCREEN_URL = chrome.runtime.getURL?.("offscreen.html") ?? "";
+const EXTENSION_ORIGIN = chrome.runtime.getURL?.("") ?? "";
 let creatingOffscreen = null;
 
 async function findOffscreenClient() {
-  const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  const swClients = typeof self !== "undefined" ? self.clients : null;
+  if (!swClients) return null;
+  const list = await swClients.matchAll({ type: "window", includeUncontrolled: true });
   return list.find((client) => client.url === OFFSCREEN_URL) || null;
 }
 
@@ -75,28 +77,30 @@ async function ensureOffscreen() {
 }
 
 // Broker a direct zero-copy MessagePort from separator.html to offscreen.html.
-self.addEventListener("message", (event) => {
-  const port = event.ports?.[0];
-  if (event.data?.type !== "connect-model" || typeof event.data.token !== "string" || !port) return;
-  if (event.source?.url && !event.source.url.startsWith(EXTENSION_ORIGIN)) {
-    port.close();
-    return;
-  }
-  event.waitUntil((async () => {
-    try {
-      const expected = await engineToken();
-      if (event.data.token !== expected) {
-        port.close();
-        return;
-      }
-      const client = await ensureOffscreen();
-      client.postMessage({ type: "client" }, [port]);
-    } catch {
-      try { port.postMessage({ type: "connect-failed" }); } catch {}
+if (typeof self !== "undefined" && typeof self.addEventListener === "function") {
+  self.addEventListener("message", (event) => {
+    const port = event.ports?.[0];
+    if (event.data?.type !== "connect-model" || typeof event.data.token !== "string" || !port) return;
+    if (event.source?.url && !event.source.url.startsWith(EXTENSION_ORIGIN)) {
       port.close();
+      return;
     }
-  })());
-});
+    event.waitUntil((async () => {
+      try {
+        const expected = await engineToken();
+        if (event.data.token !== expected) {
+          port.close();
+          return;
+        }
+        const client = await ensureOffscreen();
+        client.postMessage({ type: "client" }, [port]);
+      } catch {
+        try { port.postMessage({ type: "connect-failed" }); } catch {}
+        port.close();
+      }
+    })());
+  });
+}
 
 // Only the extension's own scripts can send these (pages cannot reach it).
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

@@ -87,3 +87,12 @@ Conventions
 | `link_help_url` | https://github.com/ieasybooks/musicless#using-musicless | <div dir="rtl">https://github.com/ieasybooks/musicless/blob/main/docs/help.ar.md</div> | Not translated as text: the address of the help in this language (README's "Using Musicless" in English, docs/help.ar.md in Arabic). |
 | `link_privacy` | Privacy policy | <div dir="rtl">سياسة الخصوصية</div> | The published privacy policy. |
 | `link_privacy_url` | https://musicless.ieasybooks.com/en/privacy | <div dir="rtl">https://musicless.ieasybooks.com/ar/privacy</div> | The website privacy policy URL for this language. |
+| `gpu_section_title` | GPU Acceleration | <div dir="rtl">تسريع كرت الشاشة</div> | Heading of the GPU status panel in the popup. |
+| `gpu_check_button` | Check GPU | <div dir="rtl">فحص كرت الشاشة</div> | Button to re-run WebGPU adapter and active backend detection. |
+| `gpu_checking` | Checking GPU… | <div dir="rtl">جاري فحص كرت الشاشة…</div> | Temporary status label while WebGPU adapter detection runs. |
+| `gpu_available` | GPU detected (WebGPU) | <div dir="rtl">كرت الشاشة متاح (WebGPU)</div> | Status label when a hardware WebGPU adapter is available. |
+| `gpu_fallback_adapter` | Software GPU fallback only | <div dir="rtl">محاكي برمجي فقط (بدون تسريع فعلي)</div> | Status label when only a software fallback WebGPU adapter is available. |
+| `gpu_unavailable` | No WebGPU GPU detected | <div dir="rtl">لم يتم العثور على كرت شاشة داعم لـ WebGPU</div> | Status label when `navigator.gpu` is missing or returns no adapter. |
+| `gpu_backend_webgpu` | Active engine: WebGPU (GPU) | <div dir="rtl">المحرك النشط: WebGPU (كرت الشاشة)</div> | Active runtime backend indicator when WebGPU is loaded. |
+| `gpu_backend_wasm` | Active engine: WASM (CPU fallback) | <div dir="rtl">المحرك النشط: WASM (المعالج احتياطيًا)</div> | Active runtime backend indicator when WASM fallback is loaded. |
+| `gpu_backend_idle` | Active engine: Idle (loads on playback) | <div dir="rtl">المحرك النشط: خامل (يعمل عند تشغيل فيديو)</div> | Active runtime backend indicator when no model session is currently loaded. |

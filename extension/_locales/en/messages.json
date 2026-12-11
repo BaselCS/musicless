@@ -51,5 +51,15 @@
   "link_help": { "message": "Help", "description": "Link to the help: how Musicless works and what to do; reporting a problem is one link further." },
   "link_help_url": { "message": "https://github.com/ieasybooks/musicless#using-musicless", "description": "Not translated: the address of the help in this language (README's \"Using Musicless\"; docs/help.ar.md for Arabic)." },
   "link_privacy": { "message": "Privacy policy" },
-  "link_privacy_url": { "message": "https://musicless.ieasybooks.com/en/privacy", "description": "The website privacy policy URL for this language." }
+  "link_privacy_url": { "message": "https://musicless.ieasybooks.com/en/privacy", "description": "The website privacy policy URL for this language." },
+
+  "gpu_section_title": { "message": "GPU Acceleration" },
+  "gpu_check_button": { "message": "Check GPU" },
+  "gpu_checking": { "message": "Checking GPU…" },
+  "gpu_available": { "message": "GPU detected (WebGPU)" },
+  "gpu_fallback_adapter": { "message": "Software GPU fallback only" },
+  "gpu_unavailable": { "message": "No WebGPU GPU detected" },
+  "gpu_backend_webgpu": { "message": "Active engine: WebGPU (GPU)" },
+  "gpu_backend_wasm": { "message": "Active engine: WASM (CPU fallback)" },
+  "gpu_backend_idle": { "message": "Active engine: Idle (loads on playback)" }
 }

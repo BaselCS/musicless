@@ -61,7 +61,11 @@ fetch "$ORT_URL" "$work/ort.tgz" "$ORT_SHA256"
 tar -xzf "$work/ort.tgz" -C "$work" package/dist
 rm -rf extension/vendor
 mkdir -p extension/vendor
-for file in ort.wasm.min.mjs ort-wasm-simd-threaded.mjs ort-wasm-simd-threaded.wasm; do
+for file in \
+  ort.wasm.min.mjs ort.webgpu.min.mjs \
+  ort-wasm-simd-threaded.mjs ort-wasm-simd-threaded.wasm \
+  ort-wasm-simd-threaded.jsep.mjs ort-wasm-simd-threaded.jsep.wasm \
+  ort-wasm-simd-threaded.asyncify.mjs ort-wasm-simd-threaded.asyncify.wasm; do
   cp "$work/package/dist/$file" extension/vendor/
 done
 

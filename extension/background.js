@@ -37,6 +37,67 @@ function engineToken() {
   return next;
 }
 
+const OFFSCREEN_URL = chrome.runtime.getURL("offscreen.html");
+const EXTENSION_ORIGIN = chrome.runtime.getURL("");
+let creatingOffscreen = null;
+
+async function findOffscreenClient() {
+  const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  return list.find((client) => client.url === OFFSCREEN_URL) || null;
+}
+
+// Keep a single offscreen document hosting the shared WebGPU/WASM model worker
+// so multiple YouTube tabs do not allocate separate copies of the model in VRAM.
+async function ensureOffscreen() {
+  if (!chrome.offscreen) throw new Error("Offscreen API unavailable");
+  const existing = await findOffscreenClient();
+  if (existing) return existing;
+  creatingOffscreen ??= (async () => {
+    try {
+      await chrome.offscreen.createDocument({
+        url: "offscreen.html",
+        reasons: ["WORKERS"],
+        justification: "Share a single ONNX Runtime WebGPU model worker across YouTube tabs.",
+      });
+    } catch (error) {
+      if (!/single offscreen document/i.test(error?.message || "")) throw error;
+    }
+    for (let i = 0; i < 40; i++) {
+      const client = await findOffscreenClient();
+      if (client) return client;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    throw new Error("Offscreen document did not start");
+  })().finally(() => {
+    creatingOffscreen = null;
+  });
+  return creatingOffscreen;
+}
+
+// Broker a direct zero-copy MessagePort from separator.html to offscreen.html.
+self.addEventListener("message", (event) => {
+  const port = event.ports?.[0];
+  if (event.data?.type !== "connect-model" || typeof event.data.token !== "string" || !port) return;
+  if (event.source?.url && !event.source.url.startsWith(EXTENSION_ORIGIN)) {
+    port.close();
+    return;
+  }
+  event.waitUntil((async () => {
+    try {
+      const expected = await engineToken();
+      if (event.data.token !== expected) {
+        port.close();
+        return;
+      }
+      const client = await ensureOffscreen();
+      client.postMessage({ type: "client" }, [port]);
+    } catch {
+      try { port.postMessage({ type: "connect-failed" }); } catch {}
+      port.close();
+    }
+  })());
+});
+
 // Only the extension's own scripts can send these (pages cannot reach it).
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "open-welcome") {
@@ -44,6 +105,29 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       videoTab: { id: sender.tab.id, frameId: sender.frameId, documentId: sender.documentId },
     }) : Promise.resolve();
     asked.catch(() => {}).then(openWelcome);
+    return;
+  }
+  if (message?.type === "ensure-offscreen") {
+    ensureOffscreen().then(
+      () => sendResponse({ ok: true }),
+      (error) => sendResponse({ ok: false, message: error?.message || "Offscreen failed" }),
+    );
+    return true;
+  }
+  if (message?.type === "gpu-status") {
+    findOffscreenClient().then(async (client) => {
+      if (!client) {
+        sendResponse({ loaded: false, backend: null });
+        return;
+      }
+      try {
+        const res = await chrome.runtime.sendMessage({ type: "offscreen-gpu-status" });
+        sendResponse(res ?? { loaded: false, backend: null });
+      } catch {
+        sendResponse({ loaded: false, backend: null });
+      }
+    });
+    return true;
   }
   if (message?.type !== "engine-token") return;
   engineToken().then((token) => sendResponse({ token }), () => sendResponse({}));

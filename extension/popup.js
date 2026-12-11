@@ -44,3 +44,59 @@ $("autoStart").addEventListener("change", () => {
   hint();
   chrome.storage.sync.set({ autoStart: $("autoStart").checked });
 });
+
+async function detectGpu() {
+  const btn = $("checkGpu");
+  const statusEl = $("gpuStatus");
+  const labelEl = $("gpuLabel");
+  const deviceEl = $("gpuDevice");
+  const backendEl = $("gpuBackend");
+
+  btn.disabled = true;
+  statusEl.dataset.state = "idle";
+  labelEl.textContent = t("gpu_checking");
+  deviceEl.hidden = true;
+  backendEl.textContent = "";
+
+  try {
+    let adapter = null;
+    if (typeof navigator !== "undefined" && navigator.gpu) {
+      try {
+        adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+      } catch {}
+      if (!adapter) {
+        try {
+          adapter = await navigator.gpu.requestAdapter();
+        } catch {}
+      }
+    }
+
+    if (adapter) {
+      const info = adapter.info || {};
+      const parts = [info.vendor, info.architecture, info.description || info.device].filter(Boolean);
+      const isFallback = !!adapter.isFallbackAdapter || !!info.isFallbackAdapter;
+      statusEl.dataset.state = isFallback ? "warn" : "ok";
+      labelEl.textContent = t(isFallback ? "gpu_fallback_adapter" : "gpu_available");
+      if (parts.length) {
+        deviceEl.textContent = parts.join(" · ");
+        deviceEl.hidden = false;
+      }
+    } else {
+      statusEl.dataset.state = "off";
+      labelEl.textContent = t("gpu_unavailable");
+    }
+
+    let runtime = null;
+    try {
+      runtime = await chrome.runtime.sendMessage({ type: "gpu-status" });
+    } catch {}
+    if (runtime?.backend === "webgpu") backendEl.textContent = t("gpu_backend_webgpu");
+    else if (runtime?.backend === "wasm") backendEl.textContent = t("gpu_backend_wasm");
+    else backendEl.textContent = t("gpu_backend_idle");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$("checkGpu").addEventListener("click", detectGpu);
+detectGpu();

@@ -299,3 +299,62 @@ input.switch:checked::after { inset-inline-start: 16px; background: var(--on-acc
 @media (prefers-reduced-motion: reduce) {
   input.switch, input.switch::after { transition: none; }
 }
+
+/* ---- GPU status panel in popup ---- */
+.popup .gpu-panel {
+  border-top: 1px solid var(--divider);
+  padding: 12px 16px;
+}
+.popup .gpu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.popup .gpu-title {
+  font-weight: 500;
+  color: var(--text);
+}
+.popup button.secondary {
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.popup button.secondary:hover { background: var(--hover); }
+.popup button.secondary:disabled { opacity: 0.6; cursor: wait; }
+.popup .gpu-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-weight: 500;
+}
+.popup .gpu-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.popup .gpu-status[data-state="ok"] .gpu-dot { background: #1e8e3e; }
+.popup .gpu-status[data-state="warn"] .gpu-dot { background: #d97706; }
+.popup .gpu-status[data-state="off"] .gpu-dot { background: #d93025; }
+@media (prefers-color-scheme: dark) {
+  .popup .gpu-status[data-state="ok"] .gpu-dot { background: #81c995; }
+  .popup .gpu-status[data-state="warn"] .gpu-dot { background: #fbbf24; }
+  .popup .gpu-status[data-state="off"] .gpu-dot { background: #f28b82; }
+}
+.popup .gpu-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+  word-break: break-word;
+}

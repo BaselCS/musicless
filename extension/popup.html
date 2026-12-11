@@ -32,6 +32,19 @@
       <p class="hint" id="done" role="status" data-i18n="done_text" hidden></p>
     </section>
 
+    <section id="gpu" class="gpu-panel" aria-live="polite">
+      <div class="gpu-head">
+        <span class="gpu-title" data-i18n="gpu_section_title"></span>
+        <button type="button" class="secondary" id="checkGpu" data-i18n="gpu_check_button"></button>
+      </div>
+      <div class="gpu-status" id="gpuStatus" data-state="idle">
+        <span class="gpu-dot" aria-hidden="true"></span>
+        <span id="gpuLabel"></span>
+      </div>
+      <p class="gpu-meta" id="gpuDevice" hidden></p>
+      <p class="gpu-meta" id="gpuBackend"></p>
+    </section>
+
     <a class="row" id="help" href="https://github.com/ieasybooks/musicless#using-musicless" target="_blank">
       <span data-i18n="link_help"></span>
       <svg class="external" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13.5V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5M14 4h6v6M20 4l-8.5 8.5" /></svg>

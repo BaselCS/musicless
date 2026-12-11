@@ -11,6 +11,7 @@ ort.env.wasm.wasmPaths = new URL("./vendor/", import.meta.url).href;
 ort.env.logLevel = "error";
 
 const MODEL_URL = new URL("./model/spleeter-2stems.onnx", import.meta.url).href;
+const IDLE_RELEASE_MS = 60 * 1000;
 export const INPUT_SHAPE = [2, 1, FRAMES, BINS];
 
 // Yield one macrotask so higher-priority jobs posted during a run can enter
@@ -31,12 +32,59 @@ function yieldTurn() {
 export function createModel() {
   let session = null;
   let loading = null;
+  let releasing = null;
   let seconds = null;
   let busy = false;
+  let idleTimer = null;
   const queue = []; // in arrival order
 
+  function clearIdleTimer() {
+    if (idleTimer !== null) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+  }
+
+  function scheduleIdleRelease() {
+    clearIdleTimer();
+    if (!session) return;
+    idleTimer = setTimeout(async () => {
+      idleTimer = null;
+      if (busy || queue.length || !session) return;
+      busy = true;
+      try {
+        await releaseSession();
+      } finally {
+        busy = false;
+        if (queue.length) pump();
+      }
+    }, IDLE_RELEASE_MS);
+  }
+
+  async function releaseSession() {
+    clearIdleTimer();
+    if (releasing) return releasing;
+    const prevSession = session;
+    session = null;
+    loading = null;
+    releasing = (async () => {
+      if (prevSession) {
+        try { await prevSession.release(); } catch {}
+      }
+    })().finally(() => {
+      releasing = null;
+    });
+    return releasing;
+  }
+
   function load() {
+    clearIdleTimer();
+    if (session) {
+      scheduleIdleRelease();
+      return Promise.resolve(seconds);
+    }
     loading ??= (async () => {
+      if (releasing) await releasing;
       const started = performance.now();
       session = await ort.InferenceSession.create(MODEL_URL, {
         executionProviders: ["wasm"],
@@ -47,6 +95,7 @@ export function createModel() {
         executionMode: "parallel",
       });
       seconds = (performance.now() - started) / 1000;
+      scheduleIdleRelease();
       return seconds;
     })().catch((error) => {
       loading = null; // a later request may try again
@@ -58,6 +107,7 @@ export function createModel() {
   async function pump() {
     if (busy) return;
     busy = true;
+    clearIdleTimer();
     try {
       while (queue.length) {
         // A run holds this thread until it ends, so jobs posted meanwhile (from
@@ -69,25 +119,38 @@ export function createModel() {
           for (const job of queue.splice(0)) job.reject(error);
           return;
         }
+        clearIdleTimer();
         let best = 0;
         for (let i = 1; i < queue.length; i++) if (queue[i].priority < queue[best].priority) best = i;
         const [job] = queue.splice(best, 1);
+        const input = new ort.Tensor("float32", job.magnitude, INPUT_SHAPE);
+        let output = null;
         try {
           const started = performance.now();
-          const output = await session.run({ x: new ort.Tensor("float32", job.magnitude, INPUT_SHAPE) });
+          output = await session.run({ x: input });
           // Copy out so the result can be transferred without touching runtime memory.
           job.resolve({ mask: new Float32Array(output.mask.data), ms: performance.now() - started });
         } catch (error) {
           job.reject(error);
+        } finally {
+          try { input.dispose(); } catch {}
+          if (output) {
+            for (const tensor of Object.values(output)) {
+              try { tensor?.dispose?.(); } catch {}
+            }
+          }
         }
       }
     } finally {
       busy = false;
+      if (queue.length) pump();
+      else scheduleIdleRelease();
     }
   }
 
   return {
     load,
+    release: releaseSession,
     get seconds() {
       return seconds;
     },
